@@ -5,6 +5,9 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
+
+// TODO Add PD loop for strafing in front of the AprilTag
+
 public class AutoAlign {
 
     // ----------- Return Variables -----------
@@ -27,11 +30,20 @@ public class AutoAlign {
     private static double error_distance = 0.0;
     private static double lastError_distance = 0.0;
     private static double goalRange = 50.0; // Offset
-    private static double goalY_distance = 0.0; // Offset
     private static double distance_tolerance = 0.4;
-    private static double kD_distance = 0.0001; // Experimentally determined D value
+    private static double kD_distance = 0.0005; // Experimentally determined D value
     private static double curTime_distance = 0;
     private static double lastTime_distance = 0;
+
+    // ----------- Forward PID Controller -----------
+    private static double kP_strafe=0.0400; // Experimentally determined P value
+    private static double error_strafe = 0.0;
+    private static double lastError_strafe = 0.0;
+    private static double goal_strafe = 50.0; // Offset
+    private static double distance_strafe = 0.4;
+    private static double kD_strafe = 0.0005; // Experimentally determined D value
+    private static double curTime_strafe = 0;
+    private static double lastTime_strafe = 0;
 
     static ElapsedTime timer;
 

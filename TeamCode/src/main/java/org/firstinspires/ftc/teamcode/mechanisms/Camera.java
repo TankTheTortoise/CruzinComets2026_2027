@@ -137,6 +137,8 @@ public class Camera {
         return detected_tags;
     }
 
+
+
     public static Optional<AprilTagClusterDetection> get(String name) {
         List<AprilTagDetection> detections = aprilTag.getDetections();
 
@@ -149,6 +151,18 @@ public class Camera {
                 if (name.equals(cluster_detection.metadata.name) || name.equals(cluster_detection.metadata.shortName)) {
                     if (telemetryOn){
                         telemetry.addLine("Detected tag");
+                        if (telemetryOn) {
+                            // Tag clusters have specific names, not id's.
+                            telemetry.addData("====== Tag Cluster", cluster_detection.metadata.name);
+                            // Percent tags found is to determine if anything is blocking the tags
+                            telemetry.addData("Percent tags found", cluster_detection.percentClusterFound);
+                            telemetry.addData("Range", detection.ftcPose.range);
+                            telemetry.addData("Bearing", detection.ftcPose.bearing);
+                            telemetry.addData("Elevation", detection.ftcPose.elevation);
+                            telemetry.addData("X", detection.ftcPose.x);
+                            telemetry.addData("Y", detection.ftcPose.y);
+                            telemetry.addData("Z", detection.ftcPose.z);
+                        }
                     }
                     return Optional.of(cluster_detection);
                 }
