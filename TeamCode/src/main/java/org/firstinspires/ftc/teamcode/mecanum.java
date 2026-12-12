@@ -29,6 +29,8 @@ public class mecanum extends OpMode {
     boolean autoAlign;
 
 
+    // Make robot move slow, except for when turbo button is pressed
+
     @Override
     public void init() {
         robot = Constants.create(hardwareMap);
@@ -36,7 +38,7 @@ public class mecanum extends OpMode {
         robot.setPose(new Pose(0, 0, 0));
         Intake.init(hardwareMap, gamepad1, telemetry, "intake");
         Shooter.init(hardwareMap, gamepad1, telemetry, "shooter");
-        AutoAlign.init();
+        AutoAlign.init(telemetry);
 
         // Remember to initialize camera
         Camera.init("camera", hardwareMap, telemetry, true);
@@ -61,9 +63,11 @@ public class mecanum extends OpMode {
             Camera.scoringTag("blue").ifPresent((tag) -> {
                 forward = AutoAlign.forward(tag);
                 rotate = AutoAlign.rotate(tag);
+                strafe = AutoAlign.strafe(tag);
                 telemetry.addData("matrix", tag.rawPose.R);
 
                 VectorF normal = tag.rawPose.R.getColumn(2);
+                normal = new VectorF(normal.get(0), normal.get(1), 0);
                 VectorF range = new VectorF((float) tag.ftcPose.x, (float) tag.ftcPose.y, 0);
                 double dot = normal.dotProduct(range);
                 double normal_magnitude = normal.magnitude();
@@ -81,6 +85,7 @@ public class mecanum extends OpMode {
                 telemetry.addLine();
                 telemetry.addData("Angle", angle);
                 telemetry.addData("Camera Vector", range.toString());
+                telemetry.addData("Strafe", strafe);
             });
         }
 

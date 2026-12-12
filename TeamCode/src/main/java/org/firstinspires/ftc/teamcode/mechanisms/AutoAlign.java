@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
+import static java.lang.Math.PI;
 import static java.lang.Math.max;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 
@@ -32,30 +35,49 @@ public class AutoAlign {
     private static double kP_distance = 0.0400; // Experimentally determined P value
     private static double error_distance = 0.0;
     private static double lastError_distance = 0.0;
-    private static double goalRange = 60; // Offset
+    private static double goalRange = 40; // Offset
     private static double distance_tolerance = 0.4;
     private static double kD_distance = 0.0005; // Experimentally determined D value
     private static double curTime_distance = 0;
     private static double lastTime_distance = 0;
 
     // ----------- Forward PID Controller -----------
-    private static double kP_strafe = 0.1; // Experimentally determined P value
+    private static double kP_strafe = 3.0; // Experimentally determined P value
     private static double error_strafe = 0.0;
     private static double lastError_strafe = 0.0;
-    private static double goal_strafe_x = 0.0; // Offset
-    private static double strafe_tolerance = 0.01;
+    private static double goal_strafe_x = 3.0; // Offset
+    private static double strafe_tolerance = 0.005;
     private static double kD_strafe = 0.0001; // Experimentally determined D value
     private static double curTime_strafe = 0;
     private static double lastTime_strafe = 0;
 
     static ElapsedTime timer;
+    private static Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
 
-    public static void init() {
+    public static void init(Telemetry telemetry) {
+        subtelemetry = telemetry; // Use the main telemetry as subtelemetry
         timer = new ElapsedTime();
     }
 
     public static double rotate(AprilTagClusterDetection tag) {
         error = goalX - tag.ftcPose.bearing;
+
+        VectorF tag_norm = tag.rawPose.R.getColumn(2);
+        tag_norm = new VectorF(tag_norm.get(0), tag_norm.get(1), 0);
+        VectorF camera_norm = new VectorF((float) tag.ftcPose.x, (float) tag.ftcPose.y, 0);
+        double dot = tag_norm.dotProduct(camera_norm);
+        double normal_magnitude = tag_norm.magnitude();
+        double camera_norm_magnitude = camera_norm.magnitude();
+
+        double x = camera_norm.get(0);
+        double y = camera_norm.get(1);
+        double r1 = tag_norm.get(0);
+        double r2 = tag_norm.get(1);
+
+        double angle = Math.acos(dot/(normal_magnitude*camera_norm_magnitude));
+        double alternate_goal = (x*x*r1*r1)-2*(x*y*r1*r2)+(r1*r1*r2*r2);
+        subtelemetry.addData("Square of |cn X an|", alternate_goal);
+        subtelemetry.addData("Face angle of camera and hive", angle*180/PI);
 
         if (Math.abs(error) < angle_tolerance) {
             rotate = 0;
@@ -153,7 +175,18 @@ public class AutoAlign {
 
     // DO NOT USE BROKEN
     public static double strafe(AprilTagClusterDetection tag){
-        error_strafe = (goal_strafe_x  - tag.ftcPose.x);
+        VectorF normal = tag.rawPose.R.getColumn(2);
+        normal = new VectorF(normal.get(0), normal.get(1), 0);
+        VectorF range = new VectorF((float) tag.ftcPose.x, (float) tag.ftcPose.y, 0);
+        double dot = normal.dotProduct(range);
+        double normal_magnitude = normal.magnitude();
+        double range_magnitude = range.magnitude();
+
+
+        double angle = Math.acos(dot/(normal_magnitude*range_magnitude));
+
+
+        error_strafe = -(goal_strafe_x  - angle);
 
         if (Math.abs(error_strafe)<strafe_tolerance){
             strafe = 0;
