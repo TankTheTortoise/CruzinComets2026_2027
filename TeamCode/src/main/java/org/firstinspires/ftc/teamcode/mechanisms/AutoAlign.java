@@ -16,50 +16,51 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 public class AutoAlign {
 
     // ----------- Return Variables -----------
-    private static double rotate;
-    private static double forward;
-    private static double strafe;
+    private  double rotate;
+    private  double forward;
+    private  double strafe;
 
     // ----------- Rotation PID Controller -----------
-    private static double kP = 0.0420; // Experimentally determined P value
-    private static double error = 0.0;
-    private static double lastError = 0.0;
-    private static double goalX = 0.0; // Offset
-    private static double goalY = 0.0; // Offset
-    private static double angle_tolerance = 0.4;
-    private static double kD = 0.0001; // Experimentally determined D value
-    private static double curTime = 0;
-    private static double lastTime = 0;
+    private  final double kP = 0.0420; // Experimentally determined P value
+    private  double error = 0.0;
+    private  double lastError = 0.0;
+    private  final double goalX = 0.0; // Offset
+    private  final double goalY = 0.0; // Offset
+    private  final double angle_tolerance = 0.4;
+    private  final double kD = 0.0001; // Experimentally determined D value
+    private  double curTime = 0;
+    private  double lastTime = 0;
 
     // ----------- Forward PID Controller -----------
-    private static double kP_distance = 0.0400; // Experimentally determined P value
-    private static double error_distance = 0.0;
-    private static double lastError_distance = 0.0;
-    private static double goalRange = 40; // Offset
-    private static double distance_tolerance = 0.4;
-    private static double kD_distance = 0.0005; // Experimentally determined D value
-    private static double curTime_distance = 0;
-    private static double lastTime_distance = 0;
+    private  final double kP_distance = 0.0400; // Experimentally determined P value
+    private  double error_distance = 0.0;
+    private  double lastError_distance = 0.0;
+    private  final double goalRange = 50; // Offset
+    private  final double distance_tolerance = 0.4;
+    private  final double kD_distance = 0.0005; // Experimentally determined D value
+    private  double curTime_distance = 0;
+    private  double lastTime_distance = 0;
 
     // ----------- Forward PID Controller -----------
-    private static double kP_strafe = 3.0; // Experimentally determined P value
-    private static double error_strafe = 0.0;
-    private static double lastError_strafe = 0.0;
-    private static double goal_strafe_x = 3.0; // Offset
-    private static double strafe_tolerance = 0.005;
-    private static double kD_strafe = 0.0001; // Experimentally determined D value
-    private static double curTime_strafe = 0;
-    private static double lastTime_strafe = 0;
+    private  final double kP_strafe = 3.0; // Experimentally determined P value
+    private  double error_strafe = 0.0;
+    private  final double lastError_strafe = 0.0;
+    private  final double goal_strafe_x = 3.0; // Offset
+    private  final double strafe_tolerance = 0.005;
+    private  final double kD_strafe = 0.0001; // Experimentally determined D value
+    private  double curTime_strafe = 0;
+    private  double lastTime_strafe = 0;
 
-    static ElapsedTime timer;
-    private static Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
+     ElapsedTime timer;
+    private  Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
+    
 
-    public static void init(Telemetry telemetry) {
+    public AutoAlign(Telemetry telemetry) {
         subtelemetry = telemetry; // Use the main telemetry as subtelemetry
         timer = new ElapsedTime();
     }
 
-    public static double rotate(AprilTagClusterDetection tag) {
+    public double rotate(AprilTagClusterDetection tag) {
         error = goalX - tag.ftcPose.bearing;
 
         VectorF tag_norm = tag.rawPose.R.getColumn(2);
@@ -97,7 +98,7 @@ public class AutoAlign {
         return rotate;
     }
 
-    public static double forward(AprilTagClusterDetection tag) {
+    public  double forward(AprilTagClusterDetection tag) {
 
         error_distance = -(goalRange - tag.ftcPose.range * Math.cos(tag.ftcPose.elevation * Math.PI / 180.0));
 
@@ -120,7 +121,7 @@ public class AutoAlign {
 
 
 
-    public static double[] test_forward_strafe_rotate(AprilTagClusterDetection tag) {
+    public  double[] test_forward_strafe_rotate(AprilTagClusterDetection tag) {
 
         // Target pose relative to the camera (in inches and degrees)
         // Set TARGET_X to your camera's horizontal offset from robot/mechanism center
@@ -133,7 +134,7 @@ public class AutoAlign {
         final double KP_DRIVE = 0.030; // power per inch of y error
         final double KP_TURN = 0.015; // power per degree of yaw error
 
-        // Minimum power to overcome static friction once outside tolerance
+        // Minimum power to overcome  friction once outside tolerance
         final double MIN_DRIVE_POWER = 0.12;
         final double MIN_TURN_POWER = 0.10;
 
@@ -174,7 +175,7 @@ public class AutoAlign {
 
 
     // DO NOT USE BROKEN
-    public static double strafe(AprilTagClusterDetection tag){
+    public  double strafe(AprilTagClusterDetection tag){
         VectorF normal = tag.rawPose.R.getColumn(2);
         normal = new VectorF(normal.get(0), normal.get(1), 0);
         VectorF range = new VectorF((float) tag.ftcPose.x, (float) tag.ftcPose.y, 0);

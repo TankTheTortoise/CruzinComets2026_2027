@@ -1,5 +1,7 @@
-package org.firstinspires.ftc.teamcode.mechanisms;
+package org.firstinspires.ftc.teamcode.mechanisms.mini;
 
+
+import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -18,21 +20,21 @@ This mechanism lets the Shooter be controlled without having the code in the mai
 
  */
 
-public class Shooter {
-    static boolean shooter_on = false;
+public class MiniShooter {
+     boolean shooter_on = false;
 
 
-    private static DcMotorEx shooter; // This is the shooter motor
+    private final DcMotorEx shooter; // This is the shooter motor
 
-    private static double rps = 0; // This is the default speed in rotations per second
-    private final static double ticks_per_rotation = 28; // How many encoder ticks per one full rotation
+    private  double rps = 0; // This is the default speed in rotations per second
+    private final  double ticks_per_rotation = 28; // How many encoder ticks per one full rotation
 
-    private static int direction = 1; // Direction of shooter speed adjustment. Positive is forward. Negative is backword
+    private final int direction = 1; // Direction of shooter speed adjustment. Positive is forward. Negative is backword
 
-    private static Gamepad gamepad1; // The black gamepad attached to the driver station
-    private static Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
+    private final Gamepad gamepad1; // The black gamepad attached to the driver station
+    private final Telemetry subtelemetry; // If the telemetry does not have a different name, it will crash the program
 
-    public static void init(HardwareMap hwMap, Gamepad gamepad, Telemetry telemetry, String deviceName) {
+    public MiniShooter(HardwareMap hwMap, Gamepad gamepad, Telemetry telemetry, String deviceName) {
         shooter_on=false;
         subtelemetry = telemetry; // Use the main telemetry as subtelemetry
         gamepad1 = gamepad; // Use the main gamepad in this file
@@ -50,7 +52,7 @@ public class Shooter {
 
     }
 
-    public static void on() {
+    public  void on() {
 
         if (gamepad1.circleWasReleased()){
             shooter_on = !shooter_on;
@@ -88,5 +90,20 @@ public class Shooter {
            Second    Rotation        Second
          */
         shooter.setVelocity(rps * ticks_per_rotation); // Velocity is speed but with a direction (Forward or backwards)
+    }
+
+
+    public Command turnOn() {
+
+        return instant(() -> {
+            shooter.setVelocity(2000);
+        });
+
+    }
+
+    public  Command turnOff(){
+        return instant(() -> {
+            shooter.setVelocity(0);
+        });
     }
 }

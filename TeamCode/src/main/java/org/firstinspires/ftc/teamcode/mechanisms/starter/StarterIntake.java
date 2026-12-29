@@ -1,7 +1,6 @@
-package org.firstinspires.ftc.teamcode.mechanisms;
+package org.firstinspires.ftc.teamcode.mechanisms.starter;
 
 
-import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,7 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 
-public class Intake {
+public class StarterIntake {
 
     static boolean intakeRunning = false;
     private static DcMotorEx intake_motor;
@@ -80,8 +79,6 @@ public class Intake {
         // If the right bumper on the gamepad is pressed down,
         // the intake motor and servos will be turned ON or OFF
         if (gamepad1.right_trigger_pressed) {
-
-
             intake_motor.setVelocity(5000);
             left_servo.setPower(1.0);
             right_servo.setPower(1.0);
@@ -94,16 +91,11 @@ public class Intake {
 
         // If the left bumper is pressed, we toggle the transition ON or OFF
         if (gamepad1.right_bumper) {
-
-
             // If we want to run the transition, turn it on to full power
             // Else, turn it off
             transition.setPower(1.0);
         } else {
             transition.setPower(0);
         }
-
     }
-
-
 }
